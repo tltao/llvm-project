@@ -37,16 +37,16 @@ ldp  q0, q1, [x1], #32
 # INFO-NEXT:  2      4     0.25    *                   ldr	x0, [x1], #8
 # INFO-NEXT:  2      4     0.25    *                   ldr	w0, [x1, #4]!
 # INFO-NEXT:  2      4     0.25    *                   ldr	w0, [x1], #4
-# INFO-NEXT:  2      4     0.25    *                   ldr	b0, [x1, #1]!
-# INFO-NEXT:  2      4     0.25    *                   ldr	b0, [x1], #1
-# INFO-NEXT:  2      4     0.25    *                   ldr	h0, [x1, #2]!
-# INFO-NEXT:  2      4     0.25    *                   ldr	h0, [x1], #2
-# INFO-NEXT:  2      4     0.25    *                   ldr	s0, [x1, #4]!
-# INFO-NEXT:  2      4     0.25    *                   ldr	s0, [x1], #4
-# INFO-NEXT:  2      4     0.25    *                   ldr	d0, [x1, #8]!
-# INFO-NEXT:  2      4     0.25    *                   ldr	d0, [x1], #8
-# INFO-NEXT:  2      4     0.25    *                   ldr	q0, [x1, #16]!
-# INFO-NEXT:  2      4     0.25    *                   ldr	q0, [x1], #16
+# INFO-NEXT:  2      6     0.25    *                   ldr	b0, [x1, #1]!
+# INFO-NEXT:  2      6     0.25    *                   ldr	b0, [x1], #1
+# INFO-NEXT:  2      6     0.25    *                   ldr	h0, [x1, #2]!
+# INFO-NEXT:  2      6     0.25    *                   ldr	h0, [x1], #2
+# INFO-NEXT:  2      6     0.25    *                   ldr	s0, [x1, #4]!
+# INFO-NEXT:  2      6     0.25    *                   ldr	s0, [x1], #4
+# INFO-NEXT:  2      6     0.25    *                   ldr	d0, [x1, #8]!
+# INFO-NEXT:  2      6     0.25    *                   ldr	d0, [x1], #8
+# INFO-NEXT:  2      6     0.25    *                   ldr	q0, [x1, #16]!
+# INFO-NEXT:  2      6     0.25    *                   ldr	q0, [x1], #16
 # INFO-NEXT:  2      4     0.25    *                   ldrb	w0, [x1, #1]!
 # INFO-NEXT:  2      4     0.25    *                   ldrb	w0, [x1], #1
 # INFO-NEXT:  2      4     0.25    *                   ldrh	w0, [x1, #2]!
@@ -58,9 +58,9 @@ ldp  q0, q1, [x1], #32
 # INFO-NEXT:  3      5     0.25    *                   ldp	w0, w2, [x1, #8]!
 # INFO-NEXT:  3      5     0.25    *                   ldp	w0, w2, [x1], #8
 # INFO-NEXT:  3      5     0.25    *                   ldp	x0, x2, [x1], #16
-# INFO-NEXT:  3      5     0.25    *                   ldp	s0, s1, [x1, #8]!
-# INFO-NEXT:  3      5     0.25    *                   ldp	s0, s1, [x1], #8
-# INFO-NEXT:  3      5     0.25    *                   ldp	d0, d1, [x1, #16]!
-# INFO-NEXT:  3      5     0.25    *                   ldp	d0, d1, [x1], #16
-# INFO-NEXT:  3      5     0.25    *                   ldp	q0, q1, [x1, #32]!
-# INFO-NEXT:  3      5     0.25    *                   ldp	q0, q1, [x1], #32
+# INFO-NEXT:  3      6     0.25    *                   ldp	s0, s1, [x1, #8]!
+# INFO-NEXT:  3      6     0.25    *                   ldp	s0, s1, [x1], #8
+# INFO-NEXT:  3      6     0.25    *                   ldp	d0, d1, [x1, #16]!
+# INFO-NEXT:  3      6     0.25    *                   ldp	d0, d1, [x1], #16
+# INFO-NEXT:  3      6     0.25    *                   ldp	q0, q1, [x1, #32]!
+# INFO-NEXT:  3      6     0.25    *                   ldp	q0, q1, [x1], #32

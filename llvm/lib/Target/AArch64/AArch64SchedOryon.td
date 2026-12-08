@@ -38,14 +38,6 @@ let SchedModel = OryonModel in {
 // LSU has 4 ports p6 ~ p9(ls0 ~ ls3), p10/p11(std0, std1) has to work with ls0~ls3
 // VXU has 4 ports p12 ~ p15
 
-// cross IXU/LSU/VXU resource group for FMOV P41 of VXU
-// I2V
-def ORYONI4FP0 : ProcResource<1>;
-def ORYONI5FP1 : ProcResource<1>;
-// V2I
-def ORYONFP0I4 : ProcResource<1>;
-def ORYONFP1I5 : ProcResource<1>;
-
 // store 1 for normal store instructions
 def ORYONST0 : ProcResource<1>;
 // store 2 for normal store instructions
@@ -64,14 +56,10 @@ def ORYONP2 : ProcResource<1>;
 def ORYONP3 : ProcResource<1>;
 
 // Port 4: ALU.
-def ORYONP4 : ProcResource<1> {
-    let Super = ORYONI4FP0;
-    let Super = ORYONFP0I4; }
+def ORYONP4 : ProcResource<1>;
 
 // Port 5: ALU.
-def ORYONP5 : ProcResource<1> {
-    let Super = ORYONI5FP1;
-    let Super = ORYONFP1I5; }
+def ORYONP5 : ProcResource<1>;
 
 // Port 6: Load/Store. LS0
 def ORYONP6 : ProcResource<1> {
@@ -98,14 +86,10 @@ def ORYONP11SD1 : ProcResource<1> {
     let Super = ORYONST1; }
 
 // Port 12: FP/Neon/SIMD/Crypto.
-def ORYONP12FP0 : ProcResource<1> {
-    let Super = ORYONI4FP0;
-    let Super = ORYONFP0I4; }
+def ORYONP12FP0 : ProcResource<1>;
 
 // Port 13: FP/Neon/SIMD/Crypto.
-def ORYONP13FP1 : ProcResource<1> {
-    let Super = ORYONI5FP1;
-    let Super = ORYONFP1I5; }
+def ORYONP13FP1 : ProcResource<1>;
 
 // Port 14: FP/Neon/SIMD/Crypto.
 def ORYONP14FP2 : ProcResource<1>;
@@ -191,17 +175,6 @@ def ORYONFP2 : ProcResGroup<[ORYONP14FP2]> {
 // Reciprocal, Square root on FP0.
 def ORYONFP0 : ProcResGroup<[ORYONP12FP0]> {
   let BufferSize = 48;
-}
-
-// cross IXU/LSU/VXU resource group for FMOV P41 of VXU
-// I2V
-def ORYONI2V : ProcResGroup<[ORYONI4FP0, ORYONI5FP1]> {
-    let BufferSize = 40;
-}
-
-// V2I
-def ORYONV2I : ProcResGroup<[ORYONFP0I4, ORYONFP1I5]> {
-    let BufferSize = 96;
 }
 
 // Define commonly used write types for InstRW specializations.
@@ -365,44 +338,50 @@ def ORYONWrite_5Cyc_LDHi : SchedWriteRes<[]> {
   let Latency = 5;
 }
 
-// 5 (4+1) for VXU SIMD access/could also include FP
-// resource might not be correct, as VXU resource not included
-def ORYONWrite_5Cyc_LD : SchedWriteRes<[ORYONLD]> {
-  let Latency = 5;
+// 6 cycle for all loads that write a VXU (FP/SIMD) register, per the Oryon
+// documentation. The VXU resource is not modelled, only the LS ports.
+def ORYONWrite_6Cyc_LD : SchedWriteRes<[ORYONLD]> {
+  let Latency = 6;
 }
 
-def ORYONWrite_5Cyc_2Uops_LD : SchedWriteRes<[ORYONLD]> {
-  let Latency = 5;
+// 6 cycle for the second loaded VXU register of FP/SIMD pair loads, no extra
+// resource
+def ORYONWrite_6Cyc_LDHi : SchedWriteRes<[]> {
+  let Latency = 6;
+}
+
+def ORYONWrite_6Cyc_2Uops_LD : SchedWriteRes<[ORYONLD]> {
+  let Latency = 6;
   let NumMicroOps = 2;
 }
 
-def ORYONWrite_5Cyc_3Uops_LD : SchedWriteRes<[ORYONLD]> {
-  let Latency = 5;
+def ORYONWrite_6Cyc_3Uops_LD : SchedWriteRes<[ORYONLD]> {
+  let Latency = 6;
   let NumMicroOps = 3;
 }
 
-def ORYONWrite_5Cyc_4Uops_LD : SchedWriteRes<[ORYONLD]> {
-  let Latency = 5;
+def ORYONWrite_6Cyc_4Uops_LD : SchedWriteRes<[ORYONLD]> {
+  let Latency = 6;
   let NumMicroOps = 4;
 }
 
-def ORYONWrite_5Cyc_5Uops_LD : SchedWriteRes<[ORYONLD]> {
-  let Latency = 5;
+def ORYONWrite_6Cyc_5Uops_LD : SchedWriteRes<[ORYONLD]> {
+  let Latency = 6;
   let NumMicroOps = 5;
 }
 
-def ORYONWrite_5Cyc_6Uops_LD : SchedWriteRes<[ORYONLD]> {
-  let Latency = 5;
+def ORYONWrite_6Cyc_6Uops_LD : SchedWriteRes<[ORYONLD]> {
+  let Latency = 6;
   let NumMicroOps = 6;
 }
 
-def ORYONWrite_5Cyc_8Uops_LD : SchedWriteRes<[ORYONLD]> {
-  let Latency = 5;
+def ORYONWrite_6Cyc_8Uops_LD : SchedWriteRes<[ORYONLD]> {
+  let Latency = 6;
   let NumMicroOps = 8;
 }
 
-def ORYONWrite_5Cyc_10Uops_LD : SchedWriteRes<[ORYONLD]> {
-  let Latency = 5;
+def ORYONWrite_6Cyc_10Uops_LD : SchedWriteRes<[ORYONLD]> {
+  let Latency = 6;
   let NumMicroOps = 10;
 }
 
@@ -476,14 +455,15 @@ def ORYONWrite_1Cyc_10Uops_ST_I012345 : SchedWriteRes<[ORYONST, ORYONI012345]> {
 // I2V instruction has 1 uOp
 // I2v with convert has 2 uOps
 // all I2V, V2I's throughputs are 2
+// I2V issues on the IXU ports I4/I5 and V2I on the VXU ports FP0/FP1.
 // On VXU doc, p37 -- latencies and throughput
 // P41, resource taken, P42, uOps
-def ORYONWrite_I2V_4Cyc_I45 : SchedWriteRes<[ORYONI2V]> {
+def ORYONWrite_I2V_4Cyc_I45 : SchedWriteRes<[ORYONI45]> {
   let Latency = 4;
 }
 
 // inline a FCVT, so add one more uOp
-def ORYONWrite_I2V_7Cyc_I45 : SchedWriteRes<[ORYONI2V]> {
+def ORYONWrite_I2V_7Cyc_I45 : SchedWriteRes<[ORYONI45]> {
   let Latency = 7;
   let NumMicroOps = 2;
 }
@@ -492,12 +472,12 @@ def ORYONWrite_I2V_7Cyc_I45 : SchedWriteRes<[ORYONI2V]> {
 // Latency is 3, FCVT is also 3 cycle
 // move + convert is 6 (3+3) cycles
 // throughput is 2
-def ORYONWrite_V2I_3Cyc_FP01 : SchedWriteRes<[ORYONV2I]> {
+def ORYONWrite_V2I_3Cyc_FP01 : SchedWriteRes<[ORYONFP01]> {
   let Latency = 3;
 }
 
 // inline a FCVT, so add one more uOp
-def ORYONWrite_V2I_6Cyc_FP01 : SchedWriteRes<[ORYONV2I]> {
+def ORYONWrite_V2I_6Cyc_FP01 : SchedWriteRes<[ORYONFP01]> {
   let Latency = 6;
   let NumMicroOps = 2;
 }
@@ -832,7 +812,7 @@ def : InstRW<[ORYONWrite_7Cyc_I2], (instrs XPACI, XPACD)>;
 //===----------------------------------------------------------------------===//
 
 // 4 cycle Load-to-use from L1D$
-// Neon load with 5 cycle
+// Loads to a VXU (FP/SIMD) register have 6 cycle latency
 // 6 cycle to STA ?
 // STD cycle ?
 // NEON STD + 2
@@ -846,27 +826,28 @@ def : InstRW<[ORYONWrite_7Cyc_I2], (instrs XPACI, XPACD)>;
 // Load pair, immed post-index, signed words
 // NOTE: Handled by WriteLD, WriteLDHi, WriteAdr.
 
-def : InstRW<[ORYONWrite_4Cyc_LD, ORYONWrite_5Cyc_LDHi], (instrs LDNPDi)>;
-def : InstRW<[ORYONWrite_4Cyc_LD, ORYONWrite_5Cyc_LDHi], (instrs LDNPQi)>;
-def : InstRW<[ORYONWrite_4Cyc_LD, ORYONWrite_5Cyc_LDHi], (instrs LDNPSi)>;
+def : InstRW<[ORYONWrite_6Cyc_LD, ORYONWrite_6Cyc_LDHi], (instrs LDNPDi)>;
+def : InstRW<[ORYONWrite_6Cyc_LD, ORYONWrite_6Cyc_LDHi], (instrs LDNPQi)>;
+def : InstRW<[ORYONWrite_6Cyc_LD, ORYONWrite_6Cyc_LDHi], (instrs LDNPSi)>;
 def : InstRW<[ORYONWrite_4Cyc_LD, ORYONWrite_5Cyc_LDHi], (instrs LDNPWi)>;
 def : InstRW<[ORYONWrite_4Cyc_LD, ORYONWrite_5Cyc_LDHi], (instrs LDNPXi)>;
 
-def : InstRW<[ORYONWrite_4Cyc_LD, ORYONWrite_5Cyc_LDHi], (instrs LDPDi)>;
-def : InstRW<[ORYONWrite_4Cyc_LD, ORYONWrite_5Cyc_LDHi], (instrs LDPQi)>;
-def : InstRW<[ORYONWrite_4Cyc_LD, ORYONWrite_5Cyc_LDHi], (instrs LDPSi)>;
+def : InstRW<[ORYONWrite_6Cyc_LD, ORYONWrite_6Cyc_LDHi], (instrs LDPDi)>;
+def : InstRW<[ORYONWrite_6Cyc_LD, ORYONWrite_6Cyc_LDHi], (instrs LDPQi)>;
+def : InstRW<[ORYONWrite_6Cyc_LD, ORYONWrite_6Cyc_LDHi], (instrs LDPSi)>;
 def : InstRW<[ORYONWrite_4Cyc_LD, ORYONWrite_5Cyc_LDHi], (instrs LDPSWi)>;
 def : InstRW<[ORYONWrite_4Cyc_LD, ORYONWrite_5Cyc_LDHi], (instrs LDPWi)>;
 def : InstRW<[ORYONWrite_4Cyc_LD, ORYONWrite_5Cyc_LDHi], (instrs LDPXi)>;
 
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRBui)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRDui)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRHui)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRQui)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRSui)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRBui)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRDui)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRHui)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRQui)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRSui)>;
 
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRDl)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRQl)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRDl)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRQl)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRSl)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRWl)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRXl)>;
 
@@ -881,24 +862,24 @@ def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDTRSHWi)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDTRSHXi)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDTRSWi)>;
 
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD,
-               ORYONWrite_5Cyc_LDHi],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD,
+               ORYONWrite_6Cyc_LDHi],
             (instrs LDPDpre)>;
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD,
-               ORYONWrite_5Cyc_LDHi],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD,
+               ORYONWrite_6Cyc_LDHi],
             (instrs LDPQpre)>;
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD,
-               ORYONWrite_5Cyc_LDHi],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD,
+               ORYONWrite_6Cyc_LDHi],
             (instrs LDPSpre)>;
 def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD,
                ORYONWrite_5Cyc_LDHi],
             (instrs LDPWpre)>;
 
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRBpre)>;
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRDpre)>;
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRHpre)>;
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRQpre)>;
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRSpre)>;
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD], (instrs LDRBpre)>;
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD], (instrs LDRDpre)>;
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD], (instrs LDRHpre)>;
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD], (instrs LDRQpre)>;
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD], (instrs LDRSpre)>;
 def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRWpre)>;
 def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRXpre)>;
 
@@ -922,14 +903,14 @@ def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRBBpost)>;
 def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRHHpre)>;
 def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRHHpost)>;
 
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD,
-               ORYONWrite_5Cyc_LDHi],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD,
+               ORYONWrite_6Cyc_LDHi],
             (instrs LDPDpost)>;
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD,
-               ORYONWrite_5Cyc_LDHi],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD,
+               ORYONWrite_6Cyc_LDHi],
             (instrs LDPQpost)>;
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD,
-               ORYONWrite_5Cyc_LDHi],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD,
+               ORYONWrite_6Cyc_LDHi],
             (instrs LDPSpost)>;
 def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD,
                ORYONWrite_5Cyc_LDHi],
@@ -938,43 +919,43 @@ def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD,
                ORYONWrite_5Cyc_LDHi],
             (instrs LDPXpost)>;
 
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRBpost)>;
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRDpost)>;
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRHpost)>;
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRQpost)>;
-def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRSpost)>;
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD], (instrs LDRBpost)>;
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD], (instrs LDRDpost)>;
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD], (instrs LDRHpost)>;
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD], (instrs LDRQpost)>;
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD], (instrs LDRSpost)>;
 def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRWpost)>;
 def : InstRW<[WriteAdr, ORYONWrite_4Cyc_LD], (instrs LDRXpost)>;
 
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRBroW)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRDroW)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRHroW)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRBroW)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRDroW)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRHroW)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRHHroW)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRQroW)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRSroW)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRQroW)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRSroW)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRSHWroW)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRSHXroW)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRWroW)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRXroW)>;
 
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRBroX)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRDroX)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRBroX)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRDroX)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRHHroX)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRHroX)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRQroX)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRSroX)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRHroX)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRQroX)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDRSroX)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRSHWroX)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRSHXroX)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRWroX)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDRXroX)>;
 
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDURBi)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDURBi)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDURBBi)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDURDi)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDURHi)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDURDi)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDURHi)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDURHHi)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDURQi)>;
-def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDURSi)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDURQi)>;
+def : InstRW<[ORYONWrite_6Cyc_LD], (instrs LDURSi)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDURXi)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDURSBWi)>;
 def : InstRW<[ORYONWrite_4Cyc_LD], (instrs LDURSBXi)>;
@@ -1073,167 +1054,167 @@ def : InstRW<[ORYONWrite_1Cyc_ST],
 def : InstRW<[ORYONWrite_1Cyc_ST],
             (instrs STRXroW, STRXroX)>;
 
-// ASIMD Load instructions, 4 cycle access + 2 cycle NEON access
+// ASIMD Load instructions, 6 cycle latency to the VXU register
 // ASIMD load, 1 element, multiple, 1 reg, D-form 1uOps
 // ASIMD load, 1 element, multiple, 1 reg, Q-form 1uOps
-def : InstRW<[ORYONWrite_5Cyc_LD],
+def : InstRW<[ORYONWrite_6Cyc_LD],
             (instregex "^LD1Onev(8b|4h|2s|1d|16b|8h|4s|2d)$")>;
 
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_LD],
             (instregex "^LD1Onev(8b|4h|2s|1d|16b|8h|4s|2d)_POST$")>;
 
 // ASIMD load, 1 element, multiple, 2 reg, D-form 3 uOps
 // ASIMD load, 1 element, multiple, 2 reg, Q-form 2 uOps
-def : InstRW<[ORYONWrite_5Cyc_3Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_3Uops_LD],
             (instregex "^LD1Twov(8b|4h|2s|1d)$")>;
 
-def : InstRW<[ORYONWrite_5Cyc_2Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_2Uops_LD],
             (instregex "^LD1Twov(16b|8h|4s|2d)$")>;
 
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_3Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_3Uops_LD],
             (instregex "^LD1Twov(8b|4h|2s|1d)_POST$")>;
 
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_2Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_2Uops_LD],
             (instregex "^LD1Twov(16b|8h|4s|2d)_POST$")>;
 
 // ASIMD load, 1 element, multiple, 3 reg, D-form 4 uOps
 // ASIMD load, 1 element, multiple, 3 reg, Q-form 3 uOps
-def : InstRW<[ORYONWrite_5Cyc_4Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_4Uops_LD],
             (instregex "^LD1Threev(8b|4h|2s|1d)$")>;
 
-def : InstRW<[ORYONWrite_5Cyc_3Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_3Uops_LD],
             (instregex "^LD1Threev(16b|8h|4s|2d)$")>;
 
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_4Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_4Uops_LD],
             (instregex "^LD1Threev(8b|4h|2s|1d)_POST$")>;
 
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_3Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_3Uops_LD],
             (instregex "^LD1Threev(16b|8h|4s|2d)_POST$")>;
 
 // ASIMD load, 1 element, multiple, 4 reg, D-form 6 uOps
 // ASIMD load, 1 element, multiple, 4 reg, Q-form 4 uOps
-def : InstRW<[ORYONWrite_5Cyc_6Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_6Uops_LD],
             (instregex "^LD1Fourv(8b|4h|2s|1d)$")>;
-def : InstRW<[ORYONWrite_5Cyc_4Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_4Uops_LD],
             (instregex "^LD1Fourv(16b|8h|4s|2d)$")>;
 
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_6Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_6Uops_LD],
             (instregex "^LD1Fourv(8b|4h|2s|1d)_POST$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_4Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_4Uops_LD],
             (instregex "^LD1Fourv(16b|8h|4s|2d)_POST$")>;
 
 // ASIMD load, 1 element, one lane, B/H/S 2uOps
 // ASIMD load, 1 element, one lane, D     2UOps
-def : InstRW<[ORYONWrite_5Cyc_2Uops_LD], (instregex "^LD1i(8|16|32|64)$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_2Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_2Uops_LD], (instregex "^LD1i(8|16|32|64)$")>;
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_2Uops_LD],
             (instregex "^LD1i(8|16|32|64)_POST$")>;
 
 // ASIMD load, 1 element, all lanes, D-form, B/H/S 2uOps
 // ASIMD load, 1 element, all lanes, D-form, D     2uOps
 // ASIMD load, 1 element, all lanes, Q-form        2uOps
-def : InstRW<[ORYONWrite_5Cyc_2Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_2Uops_LD],
             (instregex "^LD1Rv(8b|4h|2s|1d|16b|8h|4s|2d)$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_2Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_2Uops_LD],
             (instregex "^LD1Rv(8b|4h|2s|1d|16b|8h|4s|2d)_POST$")>;
 
 // ASIMD load, 2 element, multiple, D-form, B/H/S 3 uOps
 // ASIMD load, 2 element, multiple, Q-form, D     4 uOps
-def : InstRW<[ORYONWrite_5Cyc_3Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_3Uops_LD],
             (instregex "^LD2Twov(8b|4h|2s)$")>;
-def : InstRW<[ORYONWrite_5Cyc_4Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_4Uops_LD],
             (instregex "^LD2Twov(16b|8h|4s|2d)$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_3Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_3Uops_LD],
             (instregex "^LD2Twov(8b|4h|2s)_POST$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_4Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_4Uops_LD],
             (instregex "^LD2Twov(16b|8h|4s|2d)_POST$")>;
 
 // ASIMD load, 2 element, one lane, B/H           3 uOps
 // ASIMD load, 2 element, one lane, S             3 uOps
 // ASIMD load, 2 element, one lane, D             3 uOps
-def : InstRW<[ORYONWrite_5Cyc_3Uops_LD], (instregex "^LD2i(8|16|32|64)$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_3Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_3Uops_LD], (instregex "^LD2i(8|16|32|64)$")>;
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_3Uops_LD],
             (instregex "^LD2i(8|16|32|64)_POST$")>;
 
 // ASIMD load, 2 element, all lanes, D-form, B/H/S 3 uOps
 // ASIMD load, 2 element, all lanes, D-form, D     3 uOps
 // ASIMD load, 2 element, all lanes, Q-form        3 uOps
-def : InstRW<[ORYONWrite_5Cyc_3Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_3Uops_LD],
             (instregex "^LD2Rv(8b|4h|2s|1d|16b|8h|4s|2d)$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_3Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_3Uops_LD],
             (instregex "^LD2Rv(8b|4h|2s|1d|16b|8h|4s|2d)_POST$")>;
 
 // ASIMD load, 3 element, multiple, D-form, B/H/S  5 uOps
 // ASIMD load, 3 element, multiple, Q-form, B/H/S  6 uOps
 // ASIMD load, 3 element, multiple, Q-form, D      6 uOps
-def : InstRW<[ORYONWrite_5Cyc_5Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_5Uops_LD],
             (instregex "^LD3Threev(8b|4h|2s)$")>;
-def : InstRW<[ORYONWrite_5Cyc_6Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_6Uops_LD],
             (instregex "^LD3Threev(16b|8h|4s|2d)$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_5Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_5Uops_LD],
             (instregex "^LD3Threev(8b|4h|2s)_POST$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_6Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_6Uops_LD],
             (instregex "^LD3Threev(16b|8h|4s|2d)_POST$")>;
 
 // ASIMD load, 3 element, one lone, B/H            4 uOps
 // ASIMD load, 3 element, one lane, S              4 uOps
 // ASIMD load, 3 element, one lane, D              5 uOps
-def : InstRW<[ORYONWrite_5Cyc_4Uops_LD], (instregex "^LD3i(8|16|32)$")>;
-def : InstRW<[ORYONWrite_5Cyc_5Uops_LD], (instregex "^LD3i(64)$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_4Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_4Uops_LD], (instregex "^LD3i(8|16|32)$")>;
+def : InstRW<[ORYONWrite_6Cyc_5Uops_LD], (instregex "^LD3i(64)$")>;
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_4Uops_LD],
             (instregex "^LD3i(8|16|32)_POST$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_5Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_5Uops_LD],
             (instregex "^LD3i(64)_POST$")>;
 
 // ASIMD load, 3 element, all lanes, D-form, B/H/S 4 uOps
 // ASIMD load, 3 element, all lanes, D-form, D     5 uOps
 // ASIMD load, 3 element, all lanes, Q-form, B/H/S 4 uOps
 // ASIMD load, 3 element, all lanes, Q-form, D     5 uOps
-def : InstRW<[ORYONWrite_5Cyc_4Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_4Uops_LD],
             (instregex "^LD3Rv(8b|4h|2s|16b|8h|4s)$")>;
-def : InstRW<[ORYONWrite_5Cyc_5Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_5Uops_LD],
             (instregex "^LD3Rv(1d|2d)$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_4Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_4Uops_LD],
             (instregex "^LD3Rv(8b|4h|2s|16b|8h|4s)_POST$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_5Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_5Uops_LD],
             (instregex "^LD3Rv(1d|2d)_POST$")>;
 
 // ASIMD load, 4 element, multiple, D-form, B/H/S  6 uOps
 // ASIMD load, 4 element, multiple, Q-form, B/H/S  10 uOps
 // ASIMD load, 4 element, multiple, Q-form, D      8 uOps
-def : InstRW<[ORYONWrite_5Cyc_6Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_6Uops_LD],
             (instregex "^LD4Fourv(8b|4h|2s)$")>;
-def : InstRW<[ORYONWrite_5Cyc_10Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_10Uops_LD],
             (instregex "^LD4Fourv(16b|8h|4s)$")>;
-def : InstRW<[ORYONWrite_5Cyc_8Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_8Uops_LD],
             (instregex "^LD4Fourv(2d)$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_6Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_6Uops_LD],
             (instregex "^LD4Fourv(8b|4h|2s)_POST$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_10Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_10Uops_LD],
             (instregex "^LD4Fourv(16b|8h|4s)_POST$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_8Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_8Uops_LD],
             (instregex "^LD4Fourv(2d)_POST$")>;
 
 // ASIMD load, 4 element, one lane, B/H            5 uOps
 // ASIMD load, 4 element, one lane, S              5 uOps
 // ASIMD load, 4 element, one lane, D              6 uOps
-def : InstRW<[ORYONWrite_5Cyc_5Uops_LD], (instregex "^LD4i(8|16|32)$")>;
-def : InstRW<[ORYONWrite_5Cyc_6Uops_LD], (instregex "^LD4i(64)$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_5Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_5Uops_LD], (instregex "^LD4i(8|16|32)$")>;
+def : InstRW<[ORYONWrite_6Cyc_6Uops_LD], (instregex "^LD4i(64)$")>;
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_5Uops_LD],
             (instregex "^LD4i(8|16|32)_POST$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_6Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_6Uops_LD],
             (instregex "^LD4i(64)_POST$")>;
 
 // ASIMD load, 4 element, all lanes, D-form, B/H/S    5 uOps
 // ASIMD load, 4 element, all lanes, D-form, D        6 uOps
 // ASIMD load, 4 element, all lanes, Q-form, B/H/S    5 uOps
 // ASIMD load, 4 element, all lanes, Q-form, D        6 uOps
-def : InstRW<[ORYONWrite_5Cyc_5Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_5Uops_LD],
             (instregex "^LD4Rv(8b|4h|2s|16b|8h|4s)$")>;
-def : InstRW<[ORYONWrite_5Cyc_6Uops_LD],
+def : InstRW<[ORYONWrite_6Cyc_6Uops_LD],
             (instregex "^LD4Rv(1d|2d)$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_5Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_5Uops_LD],
             (instregex "^LD4Rv(8b|4h|2s|16b|8h|4s)_POST$")>;
-def : InstRW<[WriteAdr, ORYONWrite_5Cyc_6Uops_LD],
+def : InstRW<[WriteAdr, ORYONWrite_6Cyc_6Uops_LD],
             (instregex "^LD4Rv(1d|2d)_POST$")>;
 
 // ASIMD Store Instructions
@@ -1347,13 +1328,13 @@ def : InstRW<[ORYONWrite_1Cyc_4Uops_ST_I012345],
 // all uOps are not clearly written in the VXU document
 
 // I2V
-def : InstRW<[ORYONWrite_I2V_4Cyc_I45], (instregex "^FMOV[HSD][WX]r", "^FMOVDXHighr")>;
+def : InstRW<[ORYONWrite_I2V_4Cyc_I45], (instregex "^FMOV[WX][HSD]r", "^FMOVXDHighr")>;
 
 // I2V with convert
 def : InstRW<[ORYONWrite_I2V_7Cyc_I45], (instregex "^[SU]CVTF[SU][XW][HSD]ri")>;
 
 // V2I
-def : InstRW<[ORYONWrite_V2I_3Cyc_FP01], (instregex "^FMOV[WX][HSD]r", "FMOVXDHighr")>;
+def : InstRW<[ORYONWrite_V2I_3Cyc_FP01], (instregex "^FMOV[HSD][WX]r", "^FMOVDXHighr")>;
 
 // V2I with convert 2nd [SU] necessary?
 def : InstRW<[ORYONWrite_V2I_6Cyc_FP01], (instregex "^FCVT[AMNPZ][SU][SU][XW][HSD]r")>;
