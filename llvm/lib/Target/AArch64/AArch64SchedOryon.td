@@ -38,11 +38,6 @@ let SchedModel = OryonModel in {
 // LSU has 4 ports p6 ~ p9(ls0 ~ ls3), p10/p11(std0, std1) has to work with ls0~ls3
 // VXU has 4 ports p12 ~ p15
 
-// store 1 for normal store instructions
-def ORYONST0 : ProcResource<1>;
-// store 2 for normal store instructions
-def ORYONST1 : ProcResource<1>;
-
 // Port 0: ALU/Indirect/Direct Branch.
 def ORYONP0 : ProcResource<1>;
 
@@ -62,28 +57,22 @@ def ORYONP4 : ProcResource<1>;
 def ORYONP5 : ProcResource<1>;
 
 // Port 6: Load/Store. LS0
-def ORYONP6 : ProcResource<1> {
-    let Super = ORYONST0; }
+def ORYONP6 : ProcResource<1>;
 
 // Port 7: Load/store. LS1
-def ORYONP7 : ProcResource<1> {
-    let Super = ORYONST0; }
+def ORYONP7 : ProcResource<1>;
 
 // Port 8: Load/Store. LS2
-def ORYONP8 : ProcResource<1> {
-    let Super = ORYONST1; }
+def ORYONP8 : ProcResource<1>;
 
 // Port 9: Load/store. LS3
-def ORYONP9 : ProcResource<1> {
-    let Super = ORYONST1; }
+def ORYONP9 : ProcResource<1>;
 
 // Port 10: Load/Store. STD0
-def ORYONP10SD0 : ProcResource<1> {
-    let Super = ORYONST0; }
+def ORYONP10SD0 : ProcResource<1>;
 
 // Port 11: Load/store. STD1
-def ORYONP11SD1 : ProcResource<1> {
-    let Super = ORYONST1; }
+def ORYONP11SD1 : ProcResource<1>;
 
 // Port 12: FP/Neon/SIMD/Crypto.
 def ORYONP12FP0 : ProcResource<1>;
@@ -126,8 +115,10 @@ def ORYONI0123 : ProcResGroup<[ORYONP0, ORYONP1,
 // Load instructions on ports P6/P7/P8/P9.
 def ORYONLD : ProcResGroup<[ORYONP6, ORYONP7, ORYONP8, ORYONP9]>;
 
-// Store instructions on combo of STA/STD pipes
-def ORYONST : ProcResGroup<[ORYONST0, ORYONST1]>;
+// Store instructions issue on an LS port (ORYONLD), so up to 4 store uops can
+// issue per cycle. They also use one of ports P10/P11 to model that the store
+// queue commits at most 2 store uops per cycle.
+def ORYONST : ProcResGroup<[ORYONP10SD0, ORYONP11SD1]>;
 
 // Arithmetic and CRYP-AED ASIMD/FP instructions on ports FP0/FP1/FP2/FP3.
 def ORYONFP0123 : ProcResGroup<[ORYONP12FP0, ORYONP13FP1,
@@ -356,67 +347,67 @@ def ORYONWrite_6Cyc_10Uops_LD : SchedWriteRes<[ORYONLD]> {
 }
 
 // 1 cycle for all generic stores
-def ORYONWrite_1Cyc_ST : SchedWriteRes<[ORYONST]>;
+def ORYONWrite_1Cyc_ST : SchedWriteRes<[ORYONLD, ORYONST]>;
 
-def ORYONWrite_1Cyc_2Uops_ST : SchedWriteRes<[ORYONST]> {
+def ORYONWrite_1Cyc_2Uops_ST : SchedWriteRes<[ORYONLD, ORYONST]> {
   let NumMicroOps = 2;
 }
 
-def ORYONWrite_1Cyc_3Uops_ST : SchedWriteRes<[ORYONST]> {
+def ORYONWrite_1Cyc_3Uops_ST : SchedWriteRes<[ORYONLD, ORYONST]> {
   let NumMicroOps = 3;
 }
 
-def ORYONWrite_1Cyc_4Uops_ST : SchedWriteRes<[ORYONST]> {
+def ORYONWrite_1Cyc_4Uops_ST : SchedWriteRes<[ORYONLD, ORYONST]> {
   let NumMicroOps = 4;
 }
 
-def ORYONWrite_1Cyc_5Uops_ST : SchedWriteRes<[ORYONST]> {
+def ORYONWrite_1Cyc_5Uops_ST : SchedWriteRes<[ORYONLD, ORYONST]> {
   let NumMicroOps = 5;
 }
 
-def ORYONWrite_1Cyc_6Uops_ST : SchedWriteRes<[ORYONST]> {
+def ORYONWrite_1Cyc_6Uops_ST : SchedWriteRes<[ORYONLD, ORYONST]> {
   let NumMicroOps = 6;
 }
 
-def ORYONWrite_1Cyc_8Uops_ST : SchedWriteRes<[ORYONST]> {
+def ORYONWrite_1Cyc_8Uops_ST : SchedWriteRes<[ORYONLD, ORYONST]> {
   let NumMicroOps = 8;
 }
 
-def ORYONWrite_1Cyc_10Uops_ST : SchedWriteRes<[ORYONST]> {
+def ORYONWrite_1Cyc_10Uops_ST : SchedWriteRes<[ORYONLD, ORYONST]> {
   let NumMicroOps = 10;
 }
 
 // 1 cycle for neon write: float + ASIMD with Post/Pre Inc/Dec access
 // also includes Pair store until further informed
-def ORYONWrite_1Cyc_ST_I012345 : SchedWriteRes<[ORYONST, ORYONI012345]> {
+def ORYONWrite_1Cyc_ST_I012345 : SchedWriteRes<[ORYONLD, ORYONST, ORYONI012345]> {
   let NumMicroOps = 3;
 }
 
-def ORYONWrite_1Cyc_2Uops_ST_I012345 : SchedWriteRes<[ORYONST, ORYONI012345]> {
+def ORYONWrite_1Cyc_2Uops_ST_I012345 : SchedWriteRes<[ORYONLD, ORYONST, ORYONI012345]> {
   let NumMicroOps = 2;
 }
 
-def ORYONWrite_1Cyc_3Uops_ST_I012345 : SchedWriteRes<[ORYONST, ORYONI012345]> {
+def ORYONWrite_1Cyc_3Uops_ST_I012345 : SchedWriteRes<[ORYONLD, ORYONST, ORYONI012345]> {
   let NumMicroOps = 3;
 }
 
-def ORYONWrite_1Cyc_4Uops_ST_I012345 : SchedWriteRes<[ORYONST, ORYONI012345]> {
+def ORYONWrite_1Cyc_4Uops_ST_I012345 : SchedWriteRes<[ORYONLD, ORYONST, ORYONI012345]> {
   let NumMicroOps = 4;
 }
 
-def ORYONWrite_1Cyc_5Uops_ST_I012345 : SchedWriteRes<[ORYONST, ORYONI012345]> {
+def ORYONWrite_1Cyc_5Uops_ST_I012345 : SchedWriteRes<[ORYONLD, ORYONST, ORYONI012345]> {
   let NumMicroOps = 5;
 }
 
-def ORYONWrite_1Cyc_6Uops_ST_I012345 : SchedWriteRes<[ORYONST, ORYONI012345]> {
+def ORYONWrite_1Cyc_6Uops_ST_I012345 : SchedWriteRes<[ORYONLD, ORYONST, ORYONI012345]> {
   let NumMicroOps = 6;
 }
 
-def ORYONWrite_1Cyc_8Uops_ST_I012345 : SchedWriteRes<[ORYONST, ORYONI012345]> {
+def ORYONWrite_1Cyc_8Uops_ST_I012345 : SchedWriteRes<[ORYONLD, ORYONST, ORYONI012345]> {
   let NumMicroOps = 8;
 }
 
-def ORYONWrite_1Cyc_10Uops_ST_I012345 : SchedWriteRes<[ORYONST, ORYONI012345]> {
+def ORYONWrite_1Cyc_10Uops_ST_I012345 : SchedWriteRes<[ORYONLD, ORYONST, ORYONI012345]> {
   let NumMicroOps = 10;
 }
 

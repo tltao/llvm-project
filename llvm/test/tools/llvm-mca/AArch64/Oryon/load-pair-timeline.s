@@ -14,4 +14,4 @@ add   x7, x6, #1
 # CHECK-NEXT: [0,1]     D====eER .   add	x3, x0, #1
 # CHECK-NEXT: [0,2]     D=====eER.   add	x4, x1, #1
 # CHECK-NEXT: [0,3]     DeeeeeeeER   ldraa	x5, [x6, #8]!
-# CHECK-NEXT: [0,4]     D=eE-----R   add	x7, x6, #1
+# CHECK-NEXT: [0,4]     .DeE-----R   add	x7, x6, #1

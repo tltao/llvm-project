@@ -16,4 +16,4 @@ add x8, x5, #1
 # CHECK-NEXT: [0,2]     D====eER.   add	x3, x0, #1
 # CHECK-NEXT: [0,3]     DeeeeeER.   ldp	x4, x5, [x6], #16
 # CHECK-NEXT: [0,4]     D=eE---R.   add	x7, x6, #1
-# CHECK-NEXT: [0,5]     D=====eER   add	x8, x5, #1
+# CHECK-NEXT: [0,5]     .D====eER   add	x8, x5, #1
