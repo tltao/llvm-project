@@ -15,11 +15,11 @@
 // Pipeline Description.
 
 def OryonModel : SchedMachineModel {
-  let IssueWidth            =  14;
-  let MicroOpBufferSize     = 376;
+  let IssueWidth            =   8;
+  let MicroOpBufferSize     = 688;
   let LoadLatency           =   4;
   let MispredictPenalty     =  13; // 13 cycles for mispredicted branch.
-  let LoopMicroOpBufferSize =   16; // Oryon-1 does not have loop micro op buffer, we enable this pseudo value to allow for aggressive unrolling based on runtime TC.
+  let LoopMicroOpBufferSize =  16; // Oryon-1 does not have loop micro op buffer, we enable this pseudo value to allow for aggressive unrolling based on runtime TC.
   let PostRAScheduler       =   1; // Using PostRA sched.
   let CompleteModel         =   1;
 
@@ -102,80 +102,50 @@ def ORYONP15FP3 : ProcResource<1>;
 
 // Integer add/shift/logical/misc. instructions on port I0/I1/I2/I3/I4/I5.
 def ORYONI012345 : ProcResGroup<[ORYONP0, ORYONP1, ORYONP2,
-                                  ORYONP3, ORYONP4, ORYONP5]> {
-  let BufferSize = 120;
-}
+                                  ORYONP3, ORYONP4, ORYONP5]>;
 
 // Direct Conditional Branch instructions on ports I0/I1.
-def ORYONI01 : ProcResGroup<[ORYONP0, ORYONP1]> {
-  let BufferSize = 40;
-}
+def ORYONI01 : ProcResGroup<[ORYONP0, ORYONP1]>;
 
 // Indirect/crypto Conditional Branch instructions on ports I0.
-def ORYONI0 : ProcResGroup<[ORYONP0]> {
-  let BufferSize = 20;
-}
+def ORYONI0 : ProcResGroup<[ORYONP0]>;
 
 // Crypto/CRC/PAU instructions on ports I2.
-def ORYONI2 : ProcResGroup<[ORYONP2]> {
-  let BufferSize = 20;
-}
+def ORYONI2 : ProcResGroup<[ORYONP2]>;
 
 // Multiply/Multiply-ADD instructions on ports I4/I5.
-def ORYONI45 : ProcResGroup<[ORYONP4, ORYONP5]> {
-  let BufferSize = 40;
-}
+def ORYONI45 : ProcResGroup<[ORYONP4, ORYONP5]>;
 
 // Divide instructions on ports I5.
-def ORYONI5 : ProcResGroup<[ORYONP5]> {
-  let BufferSize = 20;
-}
+def ORYONI5 : ProcResGroup<[ORYONP5]>;
 
 // Comparison instructions on ports I0/I1/I2/I3.
 def ORYONI0123 : ProcResGroup<[ORYONP0, ORYONP1,
-                                ORYONP2, ORYONP3]> {
-  let BufferSize = 80;
-}
+                                ORYONP2, ORYONP3]>;
 
 // Load instructions on ports P6/P7/P8/P9.
-def ORYONLD : ProcResGroup<[ORYONP6, ORYONP7, ORYONP8, ORYONP9]> {
-  let BufferSize = 64;
-}
+def ORYONLD : ProcResGroup<[ORYONP6, ORYONP7, ORYONP8, ORYONP9]>;
 
 // Store instructions on combo of STA/STD pipes
-def ORYONST : ProcResGroup<[ORYONST0, ORYONST1]> {
-    let BufferSize = 64;
-}
+def ORYONST : ProcResGroup<[ORYONST0, ORYONST1]>;
 
 // Arithmetic and CRYP-AED ASIMD/FP instructions on ports FP0/FP1/FP2/FP3.
 def ORYONFP0123 : ProcResGroup<[ORYONP12FP0, ORYONP13FP1,
-                                   ORYONP14FP2, ORYONP15FP3]> {
-  let BufferSize = 192;
-}
+                                   ORYONP14FP2, ORYONP15FP3]>;
 
 // FP Comparison and F/I move instructions on ports FP0/FP1.
-def ORYONFP01 : ProcResGroup<[ORYONP12FP0, ORYONP13FP1]> {
-  let BufferSize = 96;
-}
+def ORYONFP01 : ProcResGroup<[ORYONP12FP0, ORYONP13FP1]>;
 
 // FDIV instructions on ports FP3.
-def ORYONFP3 : ProcResGroup<[ORYONP15FP3]> {
-  let BufferSize = 48;
-}
+def ORYONFP3 : ProcResGroup<[ORYONP15FP3]>;
 
 // CRYP-SHA instructions on ports FP1.
-def ORYONFP1 : ProcResGroup<[ORYONP14FP2]> {
-  let BufferSize = 48;
-}
+def ORYONFP1 : ProcResGroup<[ORYONP13FP1]>;
 
-def ORYONFP2 : ProcResGroup<[ORYONP14FP2]> {
-  let BufferSize = 48;
-}
+def ORYONFP2 : ProcResGroup<[ORYONP14FP2]>;
 
 // Reciprocal, Square root on FP0.
-def ORYONFP0 : ProcResGroup<[ORYONP12FP0]> {
-  let BufferSize = 48;
-}
+def ORYONFP0 : ProcResGroup<[ORYONP12FP0]>;
 
 // Define commonly used write types for InstRW specializations.
 // All definitions follow the format: ORYONWrite_<NumCycles>Cyc_<Resources>.
